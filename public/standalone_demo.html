@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DistroPro Demo | Standalone</title>
+    <!-- CSS -->
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-input: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-accent: #38bdf8;
+            --accent-blue: #0ea5e9;
+            --accent-indigo: #6366f1;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-blur: blur(12px);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        aside {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 2.5rem;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        nav a.active {
+            color: var(--accent-blue);
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .data-card {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-muted);
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-sidebar);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 400px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+        }
+    </style>
+    <!-- External Dependencies -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <aside>
+            <div class="logo">DistroPro</div>
+            <nav id="nav-links">
+                <a href="#" class="active" data-page="dashboard">Dashboard</a>
+                <a href="#" data-page="companies">Companies</a>
+                <a href="#" data-page="products">Products</a>
+                <a href="#" data-page="shops">Shops</a>
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <h1 id="page-title">Dashboard</h1>
+            </header>
+            <div id="dashboard-content" class="content-view">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div>Total Sales</div>
+                        <div class="stat-value">$4,500.50</div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Low Stock</div>
+                        <div class="stat-value" style="color:var(--accent-rose)">2</div>
+                    </div>
+                    <div class="stat-card">
+                        <div>Pending Credit</div>
+                        <div class="stat-value">$1,540.00</div>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div style="padding: 1.5rem;"><canvas id="demoChart" height="100"></canvas></div>
+                </div>
+            </div>
+            <div id="companies-content" class="content-view" style="display:none">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Companies</h2><button class="btn btn-primary">Add New</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Global Logistics</td>
+                                <td>Alice Smith</td>
+                                <td><span class="status-badge"
+                                        style="background:rgba(16,185,129,0.1);color:var(--accent-emerald)">Active</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="products-content" class="content-view" style="display:none">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Products</h2><button class="btn btn-primary">Add New</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Stock</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Super Widget</td>
+                                <td>50</td>
+                                <td>$25.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="shops-content" class="content-view" style="display:none">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Shops</h2><button class="btn btn-primary">Add New</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Credit</th>
+                                <th>Limit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>City Mart</td>
+                                <td>$200.00</td>
+                                <td>$1,000.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Simple Navigation
+        const links = document.querySelectorAll('nav a');
+        const views = document.querySelectorAll('.content-view');
+        links.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                links.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                const pageId = link.dataset.page;
+                views.forEach(v => v.style.display = v.id === `${pageId}-content` ? 'block' : 'none');
+                document.getElementById('page-title').textContent = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+                if (pageId === 'dashboard') initChart();
+            });
+        });
+
+        function initChart() {
+            const ctx = document.getElementById('demoChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4'],
+                    datasets: [{ label: 'Sales', data: [1200, 1900, 3000, 2500], borderColor: '#0ea5e9', tension: 0.4 }]
+                },
+                options: { plugins: { legend: { display: false } } }
+            });
+        }
+        initChart();
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

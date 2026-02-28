@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DistroPro | Distribution Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside>
+            <div class="logo">
+                <i data-lucide="rocket"></i>
+                <span>DistroPro</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-page="dashboard"><i data-lucide="layout-dashboard"></i>
+                            Dashboard</a></li>
+                    <li><a href="#" data-page="companies"><i data-lucide="building-2"></i> Companies</a></li>
+                    <li><a href="#" data-page="products"><i data-lucide="package"></i> Products</a></li>
+                    <li><a href="#" data-page="salesmen"><i data-lucide="users"></i> Salesmen</a></li>
+                    <li><a href="#" data-page="shops"><i data-lucide="store"></i> Shops</a></li>
+                    <li><a href="#" data-page="sales"><i data-lucide="shopping-cart"></i> Sales</a></li>
+                    <li><a href="#" data-page="purchases"><i data-lucide="truck"></i> Purchases</a></li>
+                    <li><a href="#" data-page="reports"><i data-lucide="bar-chart-3"></i> Reports</a></li>
+                </ul>
+            </nav>
+            <div style="margin-top: auto;">
+                <a href="#" class="btn btn-ghost" style="width: 100%;"><i data-lucide="settings"></i> Settings</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <header>
+                <div class="header-left">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle" style="color: var(--text-muted);">Overview of your distribution network</p>
+                </div>
+                <div class="user-profile">
+                    <div class="notification-bell" style="position: relative;">
+                        <i data-lucide="bell" style="cursor: pointer;"></i>
+                        <span
+                            style="position: absolute; top: -5px; right: -5px; background: var(--accent-rose); width: 8px; height: 8px; border-radius: 50%;"></span>
+                    </div>
+                    <div class="avatar">JD</div>
+                    <div class="name">John Doe</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div id="dashboard-content" class="content-view fade-in">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Sales</div>
+                        <div class="stat-value" id="stat-sales">$0.00</div>
+                        <div style="color: var(--accent-emerald); font-size: 0.75rem; margin-top: 0.5rem;">+12% from
+                            last month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Stock Alerts</div>
+                        <div class="stat-value" id="stat-low-stock" style="color: var(--accent-rose);">0</div>
+                        <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.5rem;">Items below
+                            threshold</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Credit</div>
+                        <div class="stat-value" id="stat-credit">$0.00</div>
+                        <div style="color: var(--accent-amber); font-size: 0.75rem; margin-top: 0.5rem;">Awaiting
+                            collection</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Est. Profit</div>
+                        <div class="stat-value" id="stat-profit">$0.00</div>
+                        <div style="color: var(--accent-indigo); font-size: 0.75rem; margin-top: 0.5rem;">Net growth
+                            this month</div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3>Monthly Sales Performance</h3>
+                            <select style="width: auto;">
+                                <option>Current Month</option>
+                                <option>Previous Month</option>
+                            </select>
+                        </div>
+                        <div style="padding: 1.5rem;">
+                            <canvas id="salesChart" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3>Top Salesmen</h3>
+                        </div>
+                        <div style="padding: 1rem;">
+                            <div id="top-salesmen-list">
+                                <!-- Dynamic List -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Companies Content -->
+            <div id="companies-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Partner Companies</h2>
+                        <button class="btn btn-primary" onclick="openModal('companyModal')"><i data-lucide="plus"></i>
+                            Add Company</button>
+                    </div>
+                    <table id="companies-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Address</th>
+                                <th>Products</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Content -->
+            <div id="products-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Inventory Management</h2>
+                        <button class="btn btn-primary" onclick="openModal('productModal')"><i data-lucide="plus"></i>
+                            Add Product</button>
+                    </div>
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Product Name</th>
+                                <th>Company</th>
+                                <th>Stock</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Salesmen Content -->
+            <div id="salesmen-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Sales Team</h2>
+                        <button class="btn btn-primary" onclick="openModal('salesmanModal')"><i
+                                data-lucide="user-plus"></i> recruit</button>
+                    </div>
+                    <table id="salesmen-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Commission %</th>
+                                <th>Total Sales</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Shops Content -->
+            <div id="shops-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Customer Shops</h2>
+                        <button class="btn btn-primary" onclick="openModal('shopModal')"><i data-lucide="plus"></i> Add
+                            Shop</button>
+                    </div>
+                    <table id="shops-table">
+                        <thead>
+                            <tr>
+                                <th>Shop Name</th>
+                                <th>Address</th>
+                                <th>Limit</th>
+                                <th>Current Credit</th>
+                                <th>Balance Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Sales Content -->
+            <div id="sales-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Sales Transactions</h2>
+                        <button class="btn btn-primary" onclick="openModal('saleModal')"><i data-lucide="plus"></i> New
+                            Sale</button>
+                    </div>
+                    <table id="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Shop</th>
+                                <th>Salesman</th>
+                                <th>Total</th>
+                                <th>Paid</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Purchases Content -->
+            <div id="purchases-content" class="content-view fade-in" style="display: none;">
+                <div class="data-card">
+                    <div class="card-header">
+                        <h2>Stock Purchases</h2>
+                        <button class="btn btn-primary" onclick="openModal('purchaseModal')"><i data-lucide="plus"></i>
+                            Record Purchase</button>
+                    </div>
+                    <table id="purchases-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Company</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Unit Cost</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Content -->
+            <div id="reports-content" class="content-view fade-in" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Daily Summary</h3>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Total revenue and profit today.</p>
+                        <div
+                            style="margin-top: 1rem; font-size: 1.25rem; font-weight: 700; color: var(--accent-emerald);">
+                            $1,240.00</div>
+                        <button class="btn btn-ghost" style="margin-top: 1rem; width: 100%;">View Daily PDF</button>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Weekly Trend</h3>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Performance vs previous week.</p>
+                        <div style="margin-top: 1rem; font-size: 1.25rem; font-weight: 700; color: var(--accent-blue);">
+                            +18.5% Growth</div>
+                        <button class="btn btn-ghost" style="margin-top: 1rem; width: 100%;">View Weekly PDF</button>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Stock Value</h3>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Estimated value of current inventory.
+                        </p>
+                        <div
+                            style="margin-top: 1rem; font-size: 1.25rem; font-weight: 700; color: var(--accent-amber);">
+                            $42,500.00</div>
+                        <button class="btn btn-ghost" style="margin-top: 1rem; width: 100%;">Export Inventory</button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Profit & Loss Summary</h3>
+                        <select style="width: auto;">
+                            <option>Last 30 Days</option>
+                            <option>Last 6 Months</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Period</th>
+                                    <th>Total Sales</th>
+                                    <th>Total Purchases</th>
+                                    <th>Commissions</th>
+                                    <th>Net Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>February 2026</td>
+                                    <td>$12,450.00</td>
+                                    <td>$8,200.00</td>
+                                    <td>$622.50</td>
+                                    <td style="color: var(--accent-emerald); font-weight: 600;">$3,627.50</td>
+                                </tr>
+                                <tr>
+                                    <td>January 2026</td>
+                                    <td>$10,800.00</td>
+                                    <td>$7,500.00</td>
+                                    <td>$540.00</td>
+                                    <td style="color: var(--accent-emerald); font-weight: 600;">$2,760.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Company</h3>
+            <form id="companyForm">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Person/Phone</label>
+                    <input type="text" name="contact">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea name="address"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('companyModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Company</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Product</h3>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>SKU</label>
+                        <input type="text" name="sku">
+                    </div>
+                    <div class="form-group">
+                        <label>Company</label>
+                        <select name="company_id" id="product_company_select"></select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Fixed Price</label>
+                        <input type="number" step="0.01" name="fixed_price">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Threshold</label>
+                        <input type="number" name="low_stock_threshold" value="10">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('productModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js" type="module"></script>
+</body>
+
+</html>
